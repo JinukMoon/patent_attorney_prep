@@ -711,3 +711,9 @@ mark.hl {
   #app { padding: 24px; }
   .card { border-radius: 24px; }
 }
+
+/* ===== 민소 판례 본문 (굵게/밑줄은 교재 그대로) ===== */
+.answer-text.rich { white-space: normal; font-size: 15px; }
+.answer-text.rich b { color: var(--gold); font-weight: 700; }
+.answer-text.rich u { text-underline-offset: 3px; }
+.reveal-zone.visible:has(.answer-text.rich) { max-height: none; }

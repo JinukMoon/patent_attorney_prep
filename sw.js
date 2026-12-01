@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patent-attorney-v2';
+const CACHE_NAME = 'patent-attorney-v3';
 const BASE_PATH = '/patent_attorney_prep';
 
 const ASSETS_TO_CACHE = [
@@ -8,6 +8,7 @@ const ASSETS_TO_CACHE = [
   `${BASE_PATH}/style.css`,
   `${BASE_PATH}/data/상표법_암기자료.json`,
   `${BASE_PATH}/data/특허법_암기자료.json`,
+  `${BASE_PATH}/data/민소_판례.json`,
   `${BASE_PATH}/icons/icon-192.png`,
   `${BASE_PATH}/icons/icon-512.png`
 ];

@@ -25,6 +25,10 @@ async function loadData() {
     const resp = await fetch('data/상표법_암기자료.json');
     APP.data = await resp.json();
     buildTrademarkCards();
+  } else if (APP.subject === '민소') {
+    const resp = await fetch('data/민소_판례.json');
+    APP.data = await resp.json();
+    buildMinsoCards();
   } else {
     const resp = await fetch('data/특허법_암기자료.json');
     APP.data = await resp.json();
@@ -83,6 +87,17 @@ function buildTrademarkCards() {
   applyFilters();
 }
 
+// ===== 민소 cards (판례정리표.xlsx -> scripts/build_minso.py) =====
+// 제목 -> 힌트(두문자) -> 정답(본문, 굵게/밑줄 HTML은 빌드 때 escape됨)
+function buildMinsoCards() {
+  APP.allCards = APP.data.항목.map(item => ({
+    key: '민소-' + item.id, pairId: null, 조문번호: item.제목,
+    문제유형: '', 두문자: item.두문자 || '', 정답: item.본문 ? ' ' : '',
+    정답Html: item.본문, sources: ['민소'],
+  }));
+  applyFilters();
+}
+
 // ===== 특허법 cards =====
 // Each field of each 항목 becomes a separate card
 // Cards from the same 항목 are grouped (pairId) so they appear in order
@@ -121,7 +136,7 @@ function applyFilters() {
     } else if (APP.mode === '두문자') {
       cards = cards.filter(c => c.sources.includes('두문자'));
     }
-  } else {
+  } else if (APP.subject === '특허법') {
     if (APP.patentCategory !== 'all') {
       cards = cards.filter(c => c.카테고리 === APP.patentCategory);
     }
@@ -133,7 +148,7 @@ function applyFilters() {
 
 // ===== Shuffle =====
 function shuffle() {
-  if (APP.subject === '상표법') {
+  if (APP.subject !== '특허법') {
     shuffleTrademark();
   } else {
     shufflePatent();
@@ -234,7 +249,7 @@ function goPrev() {
 }
 
 function revealNext() {
-  if (APP.subject === '상표법') {
+  if (APP.subject !== '특허법') {
     revealNextTrademark();
   } else {
     APP.revealedCount++;
@@ -265,7 +280,7 @@ function render() {
     return;
   }
 
-  if (APP.subject === '상표법') {
+  if (APP.subject !== '특허법') {
     renderTrademark(app);
   } else {
     renderPatent(app);
@@ -274,9 +289,10 @@ function render() {
 
 function renderTrademark(app) {
   const card = APP.cards[APP.idx];
+  const modeTabs = APP.subject === '상표법' ? renderTrademarkModeTabs() : '';
 
   if (APP.cards.length === 0) {
-    app.innerHTML = `${renderSubjectTabs()}${renderHeader()}${renderTrademarkModeTabs()}
+    app.innerHTML = `${renderSubjectTabs()}${renderHeader()}${modeTabs}
       <div class="empty-state"><p>카드가 없습니다.</p></div>`;
     attachEvents();
     return;
@@ -289,7 +305,7 @@ function renderTrademark(app) {
   app.innerHTML = `
     ${renderSubjectTabs()}
     ${renderHeader()}
-    ${renderTrademarkModeTabs()}
+    ${modeTabs}
     <div class="progress-track">
       <div class="progress-fill" style="width:${((APP.idx + 1) / APP.cards.length * 100).toFixed(1)}%"></div>
     </div>
@@ -297,7 +313,7 @@ function renderTrademark(app) {
       <div class="card-inner">
         <div class="card-counter">
           <span class="card-idx">${APP.idx + 1} / ${APP.cards.length}</span>
-          ${card.sources.includes('두문자') ? '<span class="type-badge mnemonic">두문자</span>' : '<span class="type-badge purpose">의의/취지/요건</span>'}
+          ${card.sources.includes('민소') ? '<span class="type-badge mnemonic">판례</span>' : card.sources.includes('두문자') ? '<span class="type-badge mnemonic">두문자</span>' : '<span class="type-badge purpose">의의/취지/요건</span>'}
         </div>
         <div class="card-title">${esc(card.조문번호)}${esc(titleSuffix)}</div>
         ${hasHint ? `
@@ -311,7 +327,7 @@ function renderTrademark(app) {
           <div class="reveal-zone answer-zone ${APP.answerShown ? 'visible' : ''}">
             <div class="zone-inner">
               <div class="zone-tag">Answer</div>
-              <div class="answer-text">${highlightAcronym(card.정답, card.두문자)}</div>
+              <div class="answer-text${card.정답Html ? ' rich' : ''}">${card.정답Html || highlightAcronym(card.정답, card.두문자)}</div>
             </div>
           </div>` : ''}
         <div style="flex:1"></div>
@@ -386,7 +402,7 @@ function renderPatent(app) {
 
 // ===== Shared render helpers =====
 function renderSubjectTabs() {
-  const subjects = [['상표법', '상표법'], ['특허법', '특허법']];
+  const subjects = [['상표법', '상표법'], ['특허법', '특허법'], ['민소', '민소']];
   return `
     <div class="subject-tabs">
       ${subjects.map(([key, label]) =>
@@ -538,7 +554,7 @@ document.addEventListener('keydown', (e) => {
     const card = APP.cards[APP.idx];
     if (!card) return;
 
-    if (APP.subject === '상표법') {
+    if (APP.subject !== '특허법') {
       revealNextTrademark();
     } else {
       if (APP.revealedCount < 1) {
