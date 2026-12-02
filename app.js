@@ -93,7 +93,7 @@ function buildMinsoCards() {
   APP.allCards = APP.data.항목.map(item => ({
     key: '민소-' + item.id, pairId: null, 조문번호: item.제목,
     문제유형: '', 두문자: item.두문자 || '', 정답: item.본문 ? ' ' : '',
-    정답Html: item.본문, sources: ['민소'],
+    정답Html: item.본문, sources: ['민소'], 카테고리: item.카테고리 || '',
   }));
   applyFilters();
 }
@@ -148,11 +148,31 @@ function applyFilters() {
 
 // ===== Shuffle =====
 function shuffle() {
-  if (APP.subject !== '특허법') {
+  if (APP.subject === '민소') {
+    shuffleMinso();
+  } else if (APP.subject !== '특허법') {
     shuffleTrademark();
   } else {
     shufflePatent();
   }
+}
+
+// 민소: 같은 카테고리는 연속으로, 카테고리 순서와 카테고리 안 순서는 각각 랜덤
+function shuffleMinso() {
+  const groupMap = new Map();
+  for (const card of APP.cards) {
+    const k = card.카테고리 || ('solo-' + card.key);
+    if (!groupMap.has(k)) groupMap.set(k, []);
+    groupMap.get(k).push(card);
+  }
+  const groups = [...groupMap.values()];
+  groups.forEach(g => fisherYates(g));
+  fisherYates(groups);
+  APP.cards = groups.flat();
+  APP.shuffled = true;
+  APP.idx = 0;
+  resetReveal();
+  render();
 }
 
 function shuffleTrademark() {
