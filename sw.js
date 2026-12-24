@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patent-attorney-v5';
+const CACHE_NAME = 'patent-attorney-v6';
 const BASE_PATH = '/patent_attorney_prep';
 
 const ASSETS_TO_CACHE = [

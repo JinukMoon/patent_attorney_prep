@@ -127,7 +127,7 @@ function buildMinsoCards() {
   APP.allCards = APP.data.항목.map(item => ({
     key: '민소-' + item.제목, id: item.id, pairId: null, 조문번호: item.제목,
     문제유형: '', 두문자: item.두문자 || '', 정답: item.본문 ? ' ' : '',
-    정답Html: item.본문, sources: ['민소'], 카테고리: item.카테고리 || '',
+    정답Html: item.본문, sources: ['민소'], 카테고리: item.카테고리 || '', 묶음: item.묶음 || '',
   }));
 }
 
@@ -162,14 +162,28 @@ function shuffledOrder() {
     if (!m.has(g)) m.set(g, []);
     m.get(g).push(c);
   }
-  const groups = [...m.values()];
+  const groups = [...m.values()].map(g => APP.subject === '민소' ? minsoUnits(g) : g);
   for (const g of groups) {
-    if (APP.subject === '민소') fisherYates(g); // 카테고리 안 순서도 랜덤
+    if (APP.subject === '민소') continue; // minsoUnits에서 이미 섞음
     else if (APP.subject === '특허법') g.sort((a, b) => a.groupIndex - b.groupIndex);
     else g.sort((a, b) => (b.문제유형 === '의의/취지') - (a.문제유형 === '의의/취지'));
   }
   fisherYates(groups);
   return groups.flat().map(c => c.key);
+}
+
+// 민소 카테고리 안: 순서묶음(E열)이 같은 카드는 표 순서대로 붙여 한 덩어리로, 덩어리끼리는 랜덤
+function minsoUnits(g) {
+  const u = new Map();
+  for (const c of g) {
+    const k = c.묶음 ? 'L-' + c.묶음 : c.key;
+    if (!u.has(k)) u.set(k, []);
+    u.get(k).push(c);
+  }
+  const units = [...u.values()];
+  for (const x of units) x.sort((a, b) => a.id - b.id);
+  fisherYates(units);
+  return units.flat();
 }
 
 // 저장된 순서 + 새로 생긴 카드: 새 카드는 같은 묶음의 마지막 카드 뒤에 끼운다

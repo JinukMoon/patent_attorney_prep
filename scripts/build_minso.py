@@ -3,6 +3,7 @@
 usage: python scripts/build_minso.py [xlsx]
 기본 xlsx = ../판례정리표.xlsx (16_patent_attorney_prep 폴더).
 D열 카테고리는 셔플 때 같은 카테고리끼리 붙여 내는 데 쓴다.
+E열 순서묶음: 같은 값인 행은 셔플해도 표 순서대로 붙어 나온다.
 본문 칸의 굵은 글씨/밑줄은 <b>/<u> HTML로 옮긴다. 나머지 글자는 전부 escape.
 """
 import html, json, os, sys
@@ -53,6 +54,7 @@ for r in range(2, ws.max_row + 1):
         '두문자': str(ws.cell(r, 2).value or '').strip(),
         '본문': to_html(body),
         '카테고리': str(ws.cell(r, 4).value or '').strip(),
+        '묶음': str(ws.cell(r, 5).value or '').strip(),
     })
 
 out = os.path.join(REPO, 'data', '민소_판례.json')
